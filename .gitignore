@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.coverage
+coverage.xml
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Agent working state: phase files, PR bodies, audit JSON, autopilot logs (never committed)
+.agent/
+.claude/settings.local.json
+
+# Scratch: spikes and analysis scripts live here (research track); only reports are committed.
+# A spike's inputs are copied into docs/bench/spikes/<id>/ when the report is committed.
+tmp/
+
+# Data never enters git (data/README.md). Keep the README and small, synthetic fixtures only.
+data/*
+!data/README.md
+
+# Notebooks' checkpoints and walkthrough run output
+.ipynb_checkpoints/
+status/

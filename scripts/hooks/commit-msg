@@ -1,0 +1,6 @@
+#!/bin/sh
+# scripts/hooks/commit-msg — phase/PR-number prefix enforcement (plan/RULES.md #6)
+set -eu
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/_python.sh"
+exec "$PY" "$SCRIPT_DIR/../hooks_impl.py" commit-msg "$@"

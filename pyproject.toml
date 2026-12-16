@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "template_pkg"
+version = "0.0.1"
+description = "{{PROJECT_NAME}}"
+requires-python = ">=3.11"
+# Base dependencies stay small and network-free. Heavy or optional ones go in extras.
+# A new dependency is a plan change (plan/CONVENTIONS.md §Dependencies), never a coder's call.
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "pytest-xdist",
+    "hypothesis",
+    "ruff",
+    "mypy",
+]
+# FILL: extras as milestones need them, e.g. analysis = ["pandas>=2.2"], train = [...].
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/template_pkg"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["*.md", "tmp", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebook-style walkthrough cells import mid-file by design.
+"walkthroughs/*.py" = ["E402"]
+
+[tool.mypy]
+strict = true
+mypy_path = "src"
+python_version = "3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# src layout without an install: tests import the tree they sit in (the hooks also bind
+# $ROOT/src on PYTHONPATH, scripts/hooks/_python.sh).
+pythonpath = ["src"]
+markers = [
+    "integration: needs network or a service (deselect with '-m \"not integration\"')",
+    "slow: deterministic and offline, but expensive; skipped by the two pre-commit runs only",
+]
+
+[tool.coverage.run]
+source = ["src/template_pkg"]
+
+[tool.coverage.report]
+show_missing = true

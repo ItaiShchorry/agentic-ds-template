@@ -1,0 +1,7 @@
+# scripts/budgets.toml — LOC budgets per PR (the LOC column of plan/ROADMAP.md).
+# Honesty devices, not hard targets: undershoot freely; overshoot -> propose a split in the PR
+# body, never trim to fit (plan/RULES.md §1). scripts/audit_pr.py `loc_budget` reads this file.
+# Budgets count the diff of src/, tests/ and walkthroughs/. The plan-expansion PR that writes a
+# task file adds its row here in the same commit (a docs-phase commit may touch this one file).
+#
+# PR-01 = 400

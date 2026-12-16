@@ -1,0 +1,7 @@
+#!/bin/sh
+# scripts/tdd — TDD phase machine shim (plan/RULES.md #6)
+set -eu
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PY=python
+command -v "$PY" >/dev/null 2>&1 || PY=python3
+exec "$PY" "$SCRIPT_DIR/tdd_cli.py" "$@"

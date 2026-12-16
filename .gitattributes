@@ -1,0 +1,7 @@
+# Hook scripts must keep LF line endings or sh refuses them on a Windows checkout.
+scripts/** text eol=lf
+# Append-mostly memory files: union-merge locally (GitHub ignores this; per-branch files exist
+# for that reason, docs/memory/README in HANDOFF.md).
+docs/memory/gotchas.md merge=union
+docs/memory/findings.md merge=union
+docs/bench/sealed_reads.md merge=union
