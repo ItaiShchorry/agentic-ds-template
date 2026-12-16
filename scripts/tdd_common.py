@@ -194,21 +194,20 @@ def read_handoff(root: Path, branch: str) -> tuple[str, str] | None:
 
 
 def print_handoff(root: Path, branch: str) -> None:
-    """Surface the baton for `branch`: its own entry whole, else the archive's first 40.
+    """Surface the baton for `branch`: its own file whole, else a one-line pointer.
 
-    The archive window exists because a rolling archive grows long;
-    a branch's own file is short by construction, so it is printed in full — which is the
-    point of the split.
+    A branch's own file is short by construction, so it is printed in full. In this template
+    `HANDOFF.md` holds the template and the rules, not a rolling archive, so a branch with no
+    file of its own gets a pointer instead of the template's text.
     """
     found = read_handoff(root, branch)
-    if found is None:
-        print(f"({HANDOFF_ARCHIVE} not found yet)")
+    if found is None or found[1] == HANDOFF_ARCHIVE:
+        print(
+            f"(no handoff yet for '{branch}': write {HANDOFF_DIR}/{handoff_file(branch)}; "
+            f"template in {HANDOFF_ARCHIVE})"
+        )
         return
-    text, source = found
-    lines = text.splitlines()
-    if source == HANDOFF_ARCHIVE:
-        lines = lines[:40]
-    print("\n".join(lines))
+    print(found[0])
 
 
 def staged_files(root: Path) -> list[str]:

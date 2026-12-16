@@ -25,19 +25,22 @@ agent roles, one maintainer — with the project-specific parts taken out and th
 ## Quickstart
 1. **Use the template** (GitHub "Use this template", or copy the directory) and `git init` if
    needed. Python ≥ 3.11, git, and the GitHub CLI (`gh`) for PR work. Claude Code for the agents.
-2. **Initialise** (renames the package, fills placeholders, installs the hooks, lists the
-   `FILL:` slots left for you):
+2. **Initialise** (renames the package, fills placeholders, lists the `FILL` slots left for
+   you), check it, and commit the result on `main` **before the hooks are on** (the hooks
+   refuse every commit on `main` by design: work happens on tagged branches):
    ```sh
-   python scripts/init_template.py --name "Churn Radar" --package churn_radar --install-hooks
+   python scripts/init_template.py --name "Churn Radar" --package churn_radar
    python -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
    pip install -e ".[dev]"
    pytest -q && mypy --strict src/ && ruff check .
+   git add -A && git commit -m "Initialise from template"
    ```
 3. **Fill the slots** that matter first: `CLAUDE.md` (one-line purpose, domain facts, lever
    sizes), `data/README.md` (sources, splits, sealed windows), `plan/CONVENTIONS.md`
    (dependencies, coverage floor), `IMPLEMENTATION_PLAN.md` §1-§3 (problem, baselines, lever
-   prior). Commit on a `plan/bootstrap` branch (`scripts/new_pr.sh plan bootstrap`,
-   `scripts/tdd docs`).
+   prior). Do it on a plan branch, which also installs the hooks (`core.hooksPath`):
+   `sh scripts/new_pr.sh plan bootstrap && sh scripts/tdd docs`, then commit
+   `docs(PLAN): ...` and open the PR.
 4. **First milestone design session.** Open Claude Code at the project root and ask it to act
    as the decider: *"Run .claude/skills/milestone-design/SKILL.md for M1."* It writes
    `plan/value/M1-value-brief.md`, names the spikes to run first, then task files, ROADMAP rows,

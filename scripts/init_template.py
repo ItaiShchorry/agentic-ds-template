@@ -8,7 +8,8 @@ What it does, once, in place:
    `template_pkg` with the package name, `{{PACKAGE}}` with the package name and
    `{{PROJECT_NAME}}` with the project name.
 3. With `--install-hooks`: points `core.hooksPath` at scripts/hooks (what scripts/new_pr.sh also
-   does on every branch it creates).
+   does on every branch it creates). The hooks refuse every commit on `main`, so commit this
+   script's result first and install them after (or let new_pr.sh do it).
 4. Lists the `FILL` markers left for you, by file. They are the project-specific slots.
 
 Stdlib only. `--dry-run` prints what would change and touches nothing. Refuses to run twice
@@ -131,6 +132,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"init_template: {sum(fills.values())} FILL slot(s) left for you:")
     for rel, n in fills.items():
         print(f"  {n:3}  {rel}")
+    if not args.dry_run:
+        print(
+            "init_template: next: `git add -A && git commit -m 'Initialise from template'` on "
+            "main, then `sh scripts/new_pr.sh plan bootstrap` (it installs the hooks)."
+        )
     return 0
 
 
