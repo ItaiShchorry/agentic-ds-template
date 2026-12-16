@@ -9,7 +9,7 @@ What it does, once, in place:
    `{{PROJECT_NAME}}` with the project name.
 3. With `--install-hooks`: points `core.hooksPath` at scripts/hooks (what scripts/new_pr.sh also
    does on every branch it creates).
-4. Lists the `FILL:` markers left for you, by file. They are the project-specific slots.
+4. Lists the `FILL` markers left for you, by file. They are the project-specific slots.
 
 Stdlib only. `--dry-run` prints what would change and touches nothing. Refuses to run twice
 (no `src/template_pkg/` left) and refuses a package name that is not a Python identifier.
@@ -26,11 +26,11 @@ from pathlib import Path
 
 OLD_PKG = "template_pkg"
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", ".mypy_cache", ".ruff_cache", ".pytest_cache"}
-SKIP_DIRS |= {"node_modules", ".agent", "tmp", "data"}
+SKIP_DIRS |= {"node_modules", ".agent", "tmp"}
 TEXT_SUFFIXES = {".md", ".py", ".toml", ".yml", ".yaml", ".json", ".sh", ".txt", ".cfg", ".ini"}
 TEXT_NAMES = {"tdd", "pre-commit", "pre-push", "commit-msg", "post-checkout", "CODEOWNERS"}
 TEXT_NAMES |= {".gitignore", ".gitattributes", "LICENSE"}
-FILL_RE = re.compile(r"FILL:")
+FILL_RE = re.compile(r"\bFILL\b")
 
 
 def _text_files(root: Path) -> list[Path]:
@@ -38,6 +38,8 @@ def _text_files(root: Path) -> list[Path]:
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root)
         if any(part in SKIP_DIRS for part in rel.parts[:-1]) or not path.is_file():
+            continue
+        if rel.parts[0] == "data" and rel.name != "README.md":  # data is never ours to rewrite
             continue
         if path.suffix in TEXT_SUFFIXES or path.name in TEXT_NAMES:
             out.append(path)
