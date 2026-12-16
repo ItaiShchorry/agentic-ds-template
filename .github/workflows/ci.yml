@@ -1,0 +1,95 @@
+name: CI
+
+# Mirrors the local hooks on the server, the source of truth in team mode (local hooks can be
+# skipped and differ by machine). Make these required checks under branch protection, with a
+# merge queue: lint, types, unit, tdd-audit, audit.
+# Solo mode with Actions off: scripts/local_ci.sh runs the same checks on a PR head.
+# This file is a harness/gate file: changes are reserved (docs/agents/ORCHESTRATOR.md §Reserved).
+#
+# Nested project? If pyproject.toml is not at the repo root, add
+#   defaults: { run: { working-directory: <subdir> } }
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+env:
+  PYTHON_VERSION: "3.11"   # keep equal to requires-python's floor
+  COV_FLOOR: "85"          # FILL: your coverage floor; keep scripts/local_ci.sh in step
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install ruff
+      - run: ruff check .
+      - run: ruff format --check .
+
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -e ".[dev]"
+      - run: mypy --strict src/
+
+  unit:
+    # Always the full offline suite: local hooks select, CI never does.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -e ".[dev]"
+      - run: |
+          PKG=$(cd scripts && python -c 'import project_config; print(project_config.PKG)')
+          pytest -m "not integration" -n auto --durations=25 \
+            --cov="$PKG" --cov-fail-under="$COV_FLOOR"
+
+  tdd-audit:
+    # The TDD phase sequence over the branch's whole commit series: prefix grammar, red before
+    # green, per-phase scope (red: tests/ only; docs, showcase, spike: their scopes).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # On pull_request the default checkout is a synthetic merge commit whose subject
+          # matches no phase prefix. Audit the branch itself.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - if: github.ref != 'refs/heads/main'
+        run: python scripts/audit_tdd.py --base origin/main
+
+  audit:
+    # scripts/audit_pr.py on the PR: frozen zone, DEVIATIONS, LOC budget, TDD history, doc caps,
+    # handoff entry, Acceptance byte-match. The PR body is the one under review.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Check out the branch by name (audit_pr keys its checks on the branch)
+        run: git checkout -q -B "${{ github.event.pull_request.head.ref }}"
+      - name: Write the PR body where audit_pr.py reads it
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: mkdir -p .agent && printf '%s\n' "$PR_BODY" > .agent/pr_body.md
+      - run: python scripts/audit_pr.py --base origin/main
+      # Spike rule, mechanically (opt-in; the maintainer decides):
+      # - run: python scripts/audit_pr.py --base origin/main --spike-cited

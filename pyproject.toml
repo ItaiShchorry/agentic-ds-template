@@ -57,3 +57,4 @@ source = ["src/template_pkg"]
 
 [tool.coverage.report]
 show_missing = true
+exclude_also = ['^\s*\.\.\.$', "if TYPE_CHECKING:"]

@@ -1,0 +1,56 @@
+# OWNERS.toml — who holds each reserved authority (team mode).
+#
+# Solo mode: leave `mode = "solo"`; every role below is "the human" (the maintainer), and the
+# documents say "the human". Team mode: set `mode = "team"`, name people per role, and mirror
+# the roles in .github/CODEOWNERS and in the inbox issue labels (`role:<name>`).
+# Each reserved item maps to exactly one role; each role to one or more people. An agent files
+# a blocked item to the role, never to a person. Editing this file is itself reserved
+# (maintainers). Status of team mode: a design proposal, not yet tried (docs/TEMPLATE_NOTES.md).
+
+mode = "solo"   # "solo" | "team"
+
+[roles.maintainers]
+people = ["FILL"]
+owns = [
+  "delegation to the decider (docs/agents/ORCHESTRATOR.md)",
+  "widening any agent's authority",
+  "OWNERS.toml and rulings/ merges",
+  "repository settings, visibility, licensing, releases",
+  "force-pushes to main and history rewrites",
+  "the strategy review the stop rule triggers",
+]
+sla_days = 3
+
+[roles.budget]
+people = ["FILL"]
+owns = ["paid spend: API keys, cloud LLM runs, rented GPUs, spend caps", "credentials"]
+sla_days = 2
+
+[roles.harness]
+people = ["FILL"]
+owns = [
+  "scripts/hooks/, scripts/audit_pr.py, scripts/audit_tdd.py and the hook implementation",
+  ".github/workflows/, .claude/settings*.json, plan/RULES.md §2 and §4",
+  "agent definitions and skills that widen authority",
+]
+sla_days = 3
+
+[roles.evaluation]
+people = ["FILL"]
+owns = [
+  "sealed reads: approve each one, keep docs/bench/sealed_reads.md",
+  "benchmark cells, baselines and their rotation",
+  "the value gate (is the library worth using over the baselines?)",
+]
+sla_days = 2
+
+[roles.milestone_dri]
+# One DRI per milestone; list the current ones. The DRI owns that milestone's decider and lease
+# (plan/claims/), signs its design decision and its gate decision (continue / narrow / stop).
+people = ["FILL"]
+owns = ["milestone design decision", "milestone gate decision", "scout issue triage"]
+sla_days = 2
+
+[escalation]
+# When rulings conflict, the area owner wins; when areas overlap, the maintainers decide.
+order = ["area owner", "maintainers"]

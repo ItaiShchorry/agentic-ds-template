@@ -1,0 +1,33 @@
+# CODEOWNERS — team mode. Replace each @org/team placeholder with the GitHub team (or users)
+# that holds the role in OWNERS.toml. Takes effect only with branch protection requiring
+# code-owner review. Solo mode: leave as is or delete; it changes nothing without protection.
+#
+# Risk tiers (docs/agents/ORCHESTRATOR.md §Merge gates): routine product PRs merge on agent
+# audit alone; the paths below also need a human code owner.
+
+# Frozen contracts
+/src/template_pkg/contracts/          @FILL-org/contract-owners
+
+# Harness and gate files
+/scripts/hooks/                       @FILL-org/harness-owners
+/scripts/audit_pr.py                  @FILL-org/harness-owners
+/scripts/audit_tdd.py                 @FILL-org/harness-owners
+/scripts/hooks_impl.py                @FILL-org/harness-owners
+/scripts/tdd_common.py                @FILL-org/harness-owners
+/.github/                             @FILL-org/harness-owners
+/.claude/                             @FILL-org/harness-owners
+/plan/RULES.md                        @FILL-org/harness-owners
+/docs/agents/                         @FILL-org/harness-owners
+
+# Authority and rulings
+/OWNERS.toml                          @FILL-org/maintainers
+/rulings/                             @FILL-org/maintainers
+
+# Plan expansions (value briefs, task files, execution plans)
+/plan/value/                          @FILL-org/milestone-dris
+/plan/tasks/                          @FILL-org/milestone-dris
+/plan/execution/                      @FILL-org/milestone-dris
+
+# Evaluation: sealed-read log and the evaluation package
+/docs/bench/sealed_reads.md           @FILL-org/evaluation-owners
+/src/template_pkg/evaluation/         @FILL-org/evaluation-owners
