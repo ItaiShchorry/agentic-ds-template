@@ -4,8 +4,9 @@ stdlib + git only: this must run cleanly on a broken branch, so it never imports
 package under test. Prints a PASS/FAIL table and writes machine-readable JSON.
 
 Checks: frozen zone, DEVIATIONS present, LOC budget, TDD history, coverage delta >= 0, doc
-line caps, handoff entry, Acceptance byte-match, and (opt-in, `--spike-cited`) that a task
-file cites its spike or declares itself infrastructure (the spike rule, plan/SPLIT_GUIDE.md).
+line caps, handoff entry, Acceptance byte-match, and that a task file cites its spike or declares
+itself infrastructure (the spike rule, plan/SPLIT_GUIDE.md; on by default, `--no-spike-cited`
+skips it).
 """
 
 from __future__ import annotations
@@ -335,7 +336,7 @@ def check_spike_cited(root: Path, branch: str) -> Check:
 
 
 def run_all_checks(
-    root: Path, branch: str, base: str, coverage_arg: float | None, spike_cited: bool = False
+    root: Path, branch: str, base: str, coverage_arg: float | None, spike_cited: bool = True
 ) -> list[Check]:
     extra = [check_spike_cited(root, branch)] if spike_cited else []
     return [
@@ -366,7 +367,12 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--base", default="main")
     parser.add_argument("--coverage", type=float, default=None)
     parser.add_argument("--json", default=None)
-    parser.add_argument("--spike-cited", action="store_true", help="enforce the spike rule")
+    parser.add_argument(
+        "--spike-cited",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="enforce the spike rule (default on; --no-spike-cited skips it)",
+    )
     args = parser.parse_args(argv)
 
     root = root_dir()

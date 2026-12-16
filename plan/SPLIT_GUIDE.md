@@ -43,8 +43,8 @@ every batch. The template file is `plan/tasks/TEMPLATE.md`.
 - **Spike first for quality features.** A task file for a quality feature cites its spike
   report in `## Why` (`Spike: docs/bench/spikes/<file>.md → promote`); the report is committed
   and meets `docs/bench/spikes/VALIDITY_CHECKLIST.md`. An infrastructure or correctness task
-  file says `Track: product (infrastructure)` instead. `python scripts/audit_pr.py
-  --spike-cited` checks this mechanically (opt-in; the maintainer decides whether it is on).
+  file says `Track: product (infrastructure)` instead. `python scripts/audit_pr.py`
+  checks this mechanically on every PR (`--no-spike-cited` skips it).
 - **Outcome bars only.** Three to five milestone exit bars, each a held-out number against a
   named baseline. Presence ("built", "test-pinned") belongs in task-file acceptance.
 - **Every milestone ends with a showcase task** (ROADMAP phase `S`, built by

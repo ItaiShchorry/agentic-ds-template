@@ -73,7 +73,7 @@ jobs:
 
   audit:
     # scripts/audit_pr.py on the PR: frozen zone, DEVIATIONS, LOC budget, TDD history, doc caps,
-    # handoff entry, Acceptance byte-match. The PR body is the one under review.
+    # handoff entry, Acceptance byte-match, spike citation. The PR body is the one under review.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -91,5 +91,4 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: mkdir -p .agent && printf '%s\n' "$PR_BODY" > .agent/pr_body.md
       - run: python scripts/audit_pr.py --base origin/main
-      # Spike rule, mechanically (opt-in; the maintainer decides):
-      # - run: python scripts/audit_pr.py --base origin/main --spike-cited
+      # The spike rule (a quality-feature task file cites a spike report) is on by default in audit_pr.py.

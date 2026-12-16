@@ -26,7 +26,7 @@ measurement) · `invalid-test` (an item failed; the result is not evidence).
 
 ## Mechanical support
 - `scripts/run_jobs.py` pins a run to its commit and environment (item 7's "exact commit").
-- `python scripts/audit_pr.py --spike-cited` checks that a quality-feature task file cites a
-  promoted spike report that exists (opt-in; the maintainer decides whether it is on).
+- `python scripts/audit_pr.py` checks that a quality-feature task file cites a
+  promoted spike report that exists (on by default, in CI and locally; `--no-spike-cited` skips it).
 - A grader that reads each report's §10 claim block is a good early harness PR for a project.
   <!-- FILL: link it here when it exists. -->
