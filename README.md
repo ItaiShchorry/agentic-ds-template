@@ -95,5 +95,4 @@ GitHub Actions off, `scripts/local_ci.sh <pr>` is merge gate 1. The inbox is
 People own units (a spike, a PR), not milestones; agents act only on rulings merged on `main`.
 
 ## Licence
-No licence has been chosen yet; see `LICENSE`. The maintainer decides before the template is
-published.
+MIT (see `LICENSE`). A project created from the template may keep MIT or replace `LICENSE` with its own.
