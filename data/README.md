@@ -18,7 +18,7 @@ which fields are personal or sensitive. -->
   data leaks the future into training.
 - **Group second.** Examples that share a user, customer, query, document, session or entity
   stay in one split (grouped split). Otherwise the model memorises the group.
-- **Features are computed inside the split.** Any statistic (normalisation, target encoding,
+- **Features are computed inside the split.** Any statistic (normalization, target encoding,
   vocabulary, imputation, feature selection) is fitted on the training split only and applied
   to the others. A feature computed on the full table is leakage.
 - **A random split needs an explicit `unsafe` flag**, and every report built on it says so.
